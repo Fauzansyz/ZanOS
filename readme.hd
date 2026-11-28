@@ -1,0 +1,17 @@
+# ZanOS Hardware Notes
+
+ZanOS targets the Stellaris LM3S6965 evaluation board emulation:
+
+- Cortex-M3 processor
+- 256 KB flash
+- 64 KB RAM
+- UART0 console
+- Ethernet controller
+- Timer0-based RTC fallback
+
+The default RAM disk layout starts with `file1`, containing
+`Hello FauzanOS!`. RAM disk files exist only in memory and are not
+persisted across a reboot.
+
+Heap, UART, RTC, Ethernet, lwIP, DHCP, DNS, and HTTP support are compiled
+directly into `kernel.elf`.

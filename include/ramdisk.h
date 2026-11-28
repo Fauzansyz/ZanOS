@@ -24,6 +24,8 @@ int ramdisk_create(const char *name);
 int ramdisk_write(const char *name, const char *data);
 int ramdisk_read(const char *name, char *buffer);
 void ramdisk_ls(void);
+int ramdisk_remove(const char *name);
+int ramdisk_exists(const char *name);
 void *kmalloc(unsigned int size);
 
 #endif

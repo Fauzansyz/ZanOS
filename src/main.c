@@ -130,20 +130,17 @@ void main(void) {
     
     interrupts_enable(); // Aktifkan interupsi hardware
     uart_println("Interrupts enabled.");
-    
-    void *a = kmalloc(100);
-    void *b = kmalloc(28);
-    (void)a; (void)b;
 
     // Demo RAM disk
     char buffer[128];
     ramdisk_create("file1");
     ramdisk_write("file1", "Hello FauzanOS!");
-    ramdisk_read("file1", buffer);
-    uart_print("Read from file1: ");
-    uart_println(buffer);
 
     char cmd[CMD_MAX];
+
+    uart_println("");
+    uart_println("ZanOS ready.");
+    uart_println("Type 'help' for commands.");
 
     while (true) {
         uart_print("> ");
@@ -151,22 +148,52 @@ void main(void) {
 
         if (!cmd[0]) continue;
 
-        // perintah shell minimal
+        // Interactive shell
         if (strcmp(cmd, "help") == 0) {
             uart_println("Available commands:");
             uart_println("  help  - show this message");
             uart_println("  hello - greet Fauzan");
             uart_println("  info  - kernel info");
-            uart_println("  clear - clear screen (simulated)");
+            uart_println("  uname - print system information");
+            uart_println("  uptime - show system uptime");
+            uart_println("  free  - show heap memory usage");
+            uart_println("  clear - clear the terminal");
+            uart_println("  echo  - print text");
             uart_println("  ls    - list RAM disk files");
             uart_println("  cat   - read file contents");
+            uart_println("  touch - create a RAM disk file");
+            uart_println("  rm    - remove a RAM disk file");
+            uart_println("  ifconfig - show network interface status");
             uart_println("  time  - show current RTC time");
             uart_println("  host  - resolve domain name");
             uart_println("  curl  - fetch HTTP (e.g., curl example.com)");
+            uart_println("  diagnostic - show kernel diagnostics");
+            uart_println("  reboot - restart the system");
         } 
         else if (strcmp(cmd, "hello") == 0) {
             uart_println("Hello Fauzan!");
         } 
+        else if (strcmp(cmd, "uname") == 0) {
+            uart_println("ZanOS 0.4 ARM Cortex-M3");
+        }
+        else if (strcmp(cmd, "uptime") == 0) {
+            uart_print("System uptime: ");
+            uart_print_int(rtc_get_seconds());
+            uart_println(" seconds");
+        }
+        else if (strcmp(cmd, "free") == 0) {
+            uart_print("Heap: ");
+            uart_print_int(heap_used());
+            uart_print("/");
+            uart_print_int(8 * 1024);
+            uart_println(" bytes used");
+        }
+        else if (strncmp(cmd, "echo ", 5) == 0) {
+            uart_println(cmd + 5);
+        }
+        else if (strcmp(cmd, "echo") == 0) {
+            uart_println("");
+        }
         else if (strncmp(cmd, "curl ", 5) == 0) {
             char *hostname = cmd + 5;
             http_get(hostname, "/");
@@ -175,14 +202,37 @@ void main(void) {
             }
         }
         else if (strcmp(cmd, "info") == 0) {
-            uart_println("FauzanOS v0.4 - Minimal ARM64 kernel with RAM disk");
+            uart_println("ZanOS v0.4 - ARM Cortex-M3 kernel with RAM disk");
         } 
         else if (strcmp(cmd, "clear") == 0) {
-            uart_println("\n\n\n\n\n"); // simulasi clear
+            uart_print("\033[2J\033[H");
         } 
         else if (strcmp(cmd, "ls") == 0) {
             ramdisk_ls(); // list files di RAM disk
         } 
+        else if (strncmp(cmd, "touch ", 6) == 0) {
+            char *filename = cmd + 6;
+            if (!filename[0]) {
+                uart_println("Usage: touch <filename>");
+            } else if (ramdisk_exists(filename)) {
+                uart_println("File already exists");
+            } else if (ramdisk_create(filename) == 0) {
+                uart_println("File created");
+            } else {
+                uart_println("RAM disk full");
+            }
+        }
+        else if (strncmp(cmd, "rm ", 3) == 0) {
+            char *filename = cmd + 3;
+            if (ramdisk_remove(filename) == 0) {
+                uart_println("File removed");
+            } else {
+                uart_println("File not found");
+            }
+        }
+        else if (strcmp(cmd, "rm") == 0) {
+            uart_println("Usage: rm <filename>");
+        }
         else if (strcmp(cmd, "ifconfig") == 0) {
             uart_print("Interface: ");
             uart_putc(zanos_netif.name[0]);
@@ -240,8 +290,13 @@ void main(void) {
             } else {
                 uart_println("File not found");
             }
-        } else if (strncmp(cmd, "diagnostic", 4) == 0 ) {
+        } else if (strcmp(cmd, "diagnostic") == 0) {
           diag_print();
+        }
+        else if (strcmp(cmd, "reboot") == 0) {
+            uart_println("Rebooting ZanOS...");
+            (*(volatile uint32_t *)0xE000ED0C) = 0x05FA0004;
+            while (true) {}
         }
         else if (strcmp(cmd, "time") == 0) {
             struct rtc_time tm;

@@ -1,5 +1,5 @@
 CC = clang
-LD = ld.lld
+LD = $(shell if command -v ld.lld >/dev/null 2>&1; then command -v ld.lld; elif [ -x /opt/rust/rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld ]; then echo /opt/rust/rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld; else echo ld.lld; fi)
 CFLAGS = -target arm-none-eabi -mcpu=cortex-m3 -ffreestanding -mthumb -Iinclude -Iinclude/lwip
 SRC = $(shell find src -name "*.c" | grep -v "ppp" | grep -v "slipif")
 OBJ = $(SRC:.c=.o)

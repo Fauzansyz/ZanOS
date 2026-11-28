@@ -60,3 +60,23 @@ void ramdisk_ls(void) {
         }
     }
 }
+
+int ramdisk_remove(const char *name) {
+    for (int i = 0; i < MAX_FILES; i++) {
+        if (files[i].used && strcmp(files[i].name, name) == 0) {
+            files[i].used = 0;
+            files[i].name[0] = '\0';
+            files[i].size = 0;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+int ramdisk_exists(const char *name) {
+    for (int i = 0; i < MAX_FILES; i++) {
+        if (files[i].used && strcmp(files[i].name, name) == 0)
+            return 1;
+    }
+    return 0;
+}
